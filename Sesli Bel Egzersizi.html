@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sesli Bel Egzersizi</title>
+<meta name="claude:search" content="Bel ağrısı için beş temel egzersizi sesli okuyan ve tekrarları sesli sayan bir antrenman koçu. Kullanıcı başlat der, uygulama her hareketi anlatır, tutma sürelerini sayar; dur ve devam gibi sesli komutlarla duraklatılır. Büyük halka sayaç, egzersiz listesi ve ayarlar içeren sade bir egzersiz zamanlayıcısı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, net bir antrenör; az renk, bol hava.
+   IDEA: fizyoterapistin masa saati — tek büyük sayaç, altında sıradaki hareket.
+   PICTURE: dolup boşalan büyük halka; içinde sayı ve komut.
+   COLOUR and TYPE: kobalt zemin bandı, beyaz kart, ayçiçeği sarısı vurgu; Figtree.
+   LAYOUT: üstte sayaç+komut, altında kontroller, sonra egzersiz listesi ve ayarlar. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0c1226);--card:light-dark(#fff,#151d38);--ink:light-dark(#14213d,#e8ecf8);--mut:light-dark(#5a6684,#9aa5c4);--co:#2346d8;--co2:light-dark(#2346d8,#6d8bff);--ac:#ffb703;--line:light-dark(#dfe4f0,#26305a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer;border-radius:12px;min-height:48px;padding:0 20px;border:2px solid transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--co);color:#fff;padding:clamp(20px,3vw,36px) max(5vw,16px) 120px}
+.top h1{font-size:clamp(30px,4.4vw,44px);font-weight:800}
+.top p{margin:6px 0 0;opacity:.85;max-width:60ch}
+.stage{max-width:1000px;margin:-96px auto 0;padding:0 max(3vw,12px)}
+.card{background:var(--card);border-radius:22px;box-shadow:0 14px 40px rgba(20,33,61,.16);padding:clamp(18px,3vw,32px)}
+.main{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center}
+.ring{position:relative;aspect-ratio:1;width:100%;max-width:300px;margin:auto}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .n{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font-size:clamp(56px,9vw,84px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.ring small{color:var(--mut);font-size:15px}
+#arc{transition:stroke-dashoffset .25s linear}
+.ex{font-size:14px;color:var(--mut);font-weight:600}
+.now h2{font-size:clamp(26px,3.4vw,34px);margin:4px 0 10px}
+.cue{font-size:clamp(20px,2.4vw,24px);font-weight:600;color:var(--co2);min-height:2.6em}
+.rep{color:var(--mut);margin-top:4px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.pri{background:var(--co);color:#fff}
+.sec{background:transparent;border-color:var(--line);color:var(--ink)}
+.mic{display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 14px;border-radius:14px;background:light-dark(#eef1fb,#1b2550);font-size:15px}
+.dot{width:12px;height:12px;border-radius:50%;background:#9aa5c4;flex:none}
+.dot.on{background:#e63946;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.35}}
+.heard{margin-left:auto;color:var(--mut);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:45%}
+.paused .ring b,.paused .cue{opacity:.45}
+.badge{display:none;background:var(--ac);color:#14213d;font-weight:800;padding:4px 10px;border-radius:8px;font-size:14px}
+.paused .badge{display:inline-block}
+@media(max-width:600px){.main{grid-template-columns:1fr}.ring{max-width:230px}.heard{display:none}}
+</style>
+<header class="top">
+  <h1>Sesli bel egzersizi</h1>
+  <p>Hareketleri ben okuyorum, süreleri ben sayıyorum. Mikrofonu açın; <b>“dur”</b> deyince durur, <b>“devam”</b> deyince kaldığı yerden sürer.</p>
+</header>
+<main class="stage">
+  <section class="card main" id="box">
+    <div class="ring">
+      <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="var(--ac)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+      <div class="n"><b id="num">–</b><small id="unit">hazır</small></div>
+    </div>
+    <div class="now">
+      <div class="ex" id="exn">Başlamak için düğmeye basın</div>
+      <h2 id="title">5 hareket · yaklaşık 15 dakika</h2>
+      <div class="cue" id="cue">Sırt üstü yatmaya hazırlanın.</div>
+      <div class="rep" id="rep"></div>
+      <span class="badge">Duraklatıldı</span>
+      <div class="ctl">
+        <button class="pri" id="go">Başlat</button>
+        <button class="sec" id="prev">◀ Önceki</button>
+        <button class="sec" id="next">Sonraki ▶</button>
+        <button class="sec" id="stop">Bitir</button>
+      </div>
+      <div class="mic"><span class="dot" id="dot"></span><span id="mics">Mikrofon kapalı</span><button class="sec" id="micb" style="min-height:40px;padding:0 14px">Mikrofonu aç</button><span class="heard" id="heard"></span></div>
+    </div>
+  </section>
+</main>
+
+<style>
+.lower{max-width:1000px;margin:24px auto 48px;padding:0 max(3vw,12px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px}
+.lower h3{margin:0 0 12px;font-size:20px}
+ol.list{margin:0;padding:0;list-style:none;counter-reset:e}
+ol.list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+ol.list li:first-child{border-top:0}
+ol.list input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--co)}
+ol.list .t{font-weight:700}
+ol.list .d{grid-column:2;color:var(--mut);font-size:15px}
+ol.list li.cur .t{color:var(--co2)}
+.set label{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.set label:first-of-type{border-top:0}
+.set input[type=number]{width:80px;font:inherit;font-size:16px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:right}
+.set input[type=range]{width:120px;accent-color:var(--co)}
+.cmds{font-size:15px;color:var(--mut);margin-top:14px}
+.cmds b{color:var(--ink)}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+@media(max-width:760px){.lower{grid-template-columns:1fr}}
+</style>
+<section class="lower">
+  <div class="card"><h3>Egzersizler</h3><ol class="list" id="list"></ol></div>
+  <div class="card set">
+    <h3>Ayarlar</h3>
+    <label>Hareketler arası dinlenme (sn) <input type="number" id="restEx" min="5" max="120" value="15"></label>
+    <label>Tekrarlar arası dinlenme (sn) <input type="number" id="restRep" min="1" max="20" value="3"></label>
+    <label>Konuşma hızı <input type="range" id="rate" min="0.7" max="1.3" step="0.05" value="0.95"></label>
+    <div class="cmds">Sesli komutlar: <b>dur / bekle</b> · <b>devam / başla</b> · <b>sonraki / geç</b> · <b>önceki</b> · <b>tekrarla</b> · <b>bitir</b>. Klavyede boşluk tuşu duraklatır.</div>
+    <div class="note">Ağrı artarsa, uyuşma ya da karıncalanma olursa hareketi bırakın ve hekiminize danışın.</div>
+  </div>
+</section>
+
+<script>
+{
+const EX=[
+ {id:'tilt',t:'Pelvik tilt',d:'Sırt üstü, dizler bükük. Karnı sık, beli yere bastır; 5 sn tut. 10 tekrar.',
+  intro:'Pelvik tilt. Sırt üstü yatın, dizlerinizi bükün, ayak tabanlarınızı yere basın. Karın kaslarınızı hafifçe sıkarak bel boşluğunuzu yere doğru bastıracaksınız.',
+  reps:10,steps:[['Karnını sık, belini yere bastır',5,'tut'],['Gevşe',0]]},
+ {id:'bridge',t:'Köprü kurma',d:'Karın ve kalçayı sık, kalçayı kaldır; omuz-kalça-diz hizada 4 sn tut. 10 tekrar.',
+  intro:'Köprü kurma. Aynı pozisyonda kalın. Karın ve kalça kaslarınızı sıkarak kalçanızı yavaşça kaldıracaksınız, omuz, kalça ve diz aynı hizaya gelince bekleyeceksiniz.',
+  reps:10,steps:[['Kalçanı yavaşça kaldır',4,'tut'],['Yavaşça indir',0]]},
+ {id:'cat',t:'Kedi-deve esnemesi',d:'Emekleme pozisyonu. Nefes al, beli çukurlaştır; nefes ver, sırtı kamburlaştır. 10 tekrar.',
+  intro:'Kedi deve esnemesi. Eller ve dizler üzerine, emekleme pozisyonuna geçin. Omurganızı zorlamadan yapın.',
+  reps:10,steps:[['Nefes al, belini hafifçe çukurlaştır',4,'nefes'],['Nefes ver, sırtını kamburlaştır, başını öne eğ',4,'nefes']],noRest:true},
+ {id:'bird',t:'Kuş-köpek dengesi',d:'Emekleme pozisyonu, bel sabit. Bir kol öne, karşı bacak geriye; 4 sn tut. Her taraf 7 tekrar.',
+  intro:'Kuş köpek dengesi. Emekleme pozisyonunda belinizi sabit tutun. Bir kolunuzu öne, karşı bacağınızı geriye uzatacaksınız.',
+  reps:7,sides:['Sağ kolunu öne, sol bacağını geriye uzat','Sol kolunu öne, sağ bacağını geriye uzat'],steps:[[null,4,'tut'],['İndir',0]]},
+ {id:'knee',t:'Dizleri göğse çekme',d:'Sırt üstü. Dizi elle tutup göğse çek, 18 sn bekle. Her bacak 3 tekrar.',
+  intro:'Dizleri göğse çekme. Sırt üstü yatın. Dizinizi ellerinizle tutup yavaşça göğsünüze çekeceksiniz.',
+  reps:3,sides:['Sağ dizini ellerinle tutup göğsüne çek','Sol dizini ellerinle tutup göğsüne çek'],steps:[[null,18,'tut'],['Bırak',0]]}
+];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem('belx_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('belx_'+k,JSON.stringify(v))}catch(e){}}};
+let on=store.get('on',EX.map(e=>e.id));
+['restEx','restRep','rate'].forEach(k=>{const v=store.get(k,null);if(v!=null)$(k).value=v;$(k).onchange=()=>store.set(k,$(k).value)});
+$('list').innerHTML=EX.map(e=>`<li id="li-${e.id}"><input type="checkbox" data-id="${e.id}" ${on.includes(e.id)?'checked':''} aria-label="${e.t}"><span class="t">${e.t}</span><span class="d">${e.d}</span></li>`).join('');
+$('list').onchange=ev=>{on=[...document.querySelectorAll('#list input:checked')].map(i=>i.dataset.id);store.set('on',on)};
+
+/* ---- plan: düz bir adım listesi ---- */
+function build(){
+ const P=[],rr=+$('restRep').value||3,re=+$('restEx').value||15,list=EX.filter(e=>on.includes(e.id));
+ list.forEach((e,ei)=>{
+  const start=P.length;
+  P.push({ex:e,say:e.intro,cue:e.t,head:true});
+  const sides=e.sides||[null];
+  sides.forEach((sd,si)=>{
+   for(let r=1;r<=e.reps;r++){
+    const rep=(sides.length>1?(si?'Sol taraf, ':'Sağ taraf, '):'')+r+' / '+e.reps;
+    e.steps.forEach((s,k)=>{
+     const txt=s[0]||sd;
+     P.push({ex:e,say:(k===0&&r===1&&sides.length>1&&si)?'Diğer taraf. '+txt:(k===0?(r>1||si?'':'')+txt:txt),cue:txt,hold:s[1],unit:s[2],rep});
+    });
+    if(!e.noRest&&r<e.reps)P.push({ex:e,cue:'Kısa dinlen',rest:rr,unit:'dinlen',rep,quiet:true});
+   }
+  });
+  if(ei<list.length-1)P.push({ex:e,say:'Bu hareket bitti. Dinlenin. Sıradaki: '+list[ei+1].t+'.',cue:'Dinlenme · sıradaki: '+list[ei+1].t,rest:re,unit:'dinlen'});
+  P.forEach((p,i)=>{if(i>=start)p.exStart=start});
+ });
+ P.push({say:'Tebrikler, egzersizler tamamlandı. Yavaşça yan dönüp kalkın.',cue:'Bitti. Yavaşça yan dönüp kalkın.',end:true});
+ return P;
+}
+
+/* ---- konuşma ---- */
+let voice=null;
+function pickVoice(){const v=speechSynthesis.getVoices().filter(v=>/^tr/i.test(v.lang));voice=v.find(x=>/google/i.test(x.name))||v[0]||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+let speaking=false;
+function speak(text){
+ return new Promise(res=>{
+  if(!text||!('speechSynthesis' in window))return res();
+  speechSynthesis.cancel();
+  const parts=text.match(/[^.!?]+[.!?]?/g)||[text];let i=0;speaking=true;
+  const nx=()=>{if(i>=parts.length||token!==myTok){speaking=false;return res()}
+   const u=new SpeechSynthesisUtterance(parts[i++].trim());u.lang='tr-TR';if(voice)u.voice=voice;u.rate=+$('rate').value;
+   u.onend=nx;u.onerror=()=>{speaking=false;res()};speechSynthesis.speak(u)};
+  const myTok=token;nx();
+ });
+}
+const NUM=['','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz','on'];
+function blip(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('');speechSynthesis.speak(u)}catch(e){}}
+
+/* ---- yürütücü ---- */
+let plan=[],idx=0,running=false,paused=false,token=0,remain=0,total=0,timer=null;
+const C=326.7;
+function ring(rem,tot){$('arc').style.strokeDashoffset=tot?C*(rem/tot):C}
+function show(p){
+ $('exn').textContent=p.ex?('Hareket '+(EX.filter(e=>on.includes(e.id)).indexOf(p.ex)+1)+' / '+on.length):'';
+ $('title').textContent=p.ex?p.ex.t:'Tamamlandı';
+ $('cue').textContent=p.cue||'';$('rep').textContent=p.rep?('Tekrar '+p.rep):'';
+ document.querySelectorAll('#list li').forEach(l=>l.classList.toggle('cur',p.ex&&l.id==='li-'+p.ex.id));
+}
+function sleep(ms,t){return new Promise(r=>setTimeout(()=>r(t===token),ms))}
+async function runStep(){
+ const t=++token,p=plan[idx];if(!p)return;
+ show(p);
+ const dur=p.hold||p.rest||0;
+ if(remain<=0||remain>dur){remain=dur;total=dur}
+ $('num').textContent=dur?Math.ceil(remain):'·';$('unit').textContent=p.unit||'';ring(remain,total||1);
+ if(p.say&&remain===dur){await speak(p.say);if(t!==token)return}
+ if(dur){
+  if(remain===dur&&p.hold)await sleep(250,t);
+  let last=performance.now();
+  while(remain>0){
+   if(!await sleep(200,t))return;
+   const now=performance.now();const before=Math.ceil(remain);remain-=(now-last)/1000;last=now;
+   const s=Math.max(0,Math.ceil(remain));$('num').textContent=s;ring(Math.max(0,remain),total);
+   if(s!==before&&s>0){
+    if(p.hold&&p.unit==='tut'&&(total<=6||s<=3||s===10))speak(NUM[s]||String(s));
+    else if(p.rest&&!p.quiet&&s<=3)speak(NUM[s]);
+   }
+  }
+  remain=0;
+ } else if(!p.say) await sleep(600,t);
+ if(t!==token)return;
+ if(p.end){finish(false);return}
+ idx++;remain=0;runStep();
+}
+function start(){
+ if(!on.length){$('cue').textContent='En az bir egzersiz seçin.';return}
+ plan=build();idx=0;remain=0;running=true;paused=false;setUI();runStep();
+}
+function pause(){if(!running||paused)return;paused=true;token++;speechSynthesis&&speechSynthesis.cancel();setUI();speak('Durdu.')}
+function resume(){if(!running||!paused)return;paused=false;setUI();token++;
+ runStep();const p=plan[idx];if(remain>0&&p&&p.hold)speak(p.cue)}
+function jump(d){if(!running)return;const cur=plan[idx]||{},target=d>0?plan.findIndex((p,i)=>i>idx&&p.head||p.end&&i>idx):(()=>{const s=cur.exStart??0;if(idx>s+1)return s;let k=s-1;while(k>0&&!plan[k].head)k--;return Math.max(0,k)})();
+ if(target<0)return;idx=target;remain=0;paused=false;setUI();token++;speechSynthesis.cancel();runStep()}
+function repeat(){if(!running)return;const p=plan[idx];remain=0;paused=false;setUI();token++;speechSynthesis.cancel();runStep()}
+function finish(manual){running=false;paused=false;token++;if(manual){speechSynthesis.cancel();$('cue').textContent='Bitirildi.';$('num').textContent='–';$('unit').textContent='hazır';ring(0,0)}setUI()}
+function setUI(){
+ $('box').classList.toggle('paused',paused);
+ $('go').textContent=!running?'Başlat':paused?'Devam':'Duraklat';
+ ['prev','next','stop'].forEach(i=>$(i).disabled=!running);
+}
+$('go').onclick=()=>{if(!running)start();else if(paused)resume();else pause();if(!micOn)micStart()};
+$('prev').onclick=()=>jump(-1);$('next').onclick=()=>jump(1);$('stop').onclick=()=>finish(true);
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('go').click()}});
+setUI();
+
+/* ---- sesli komut ---- */
+let lastCmd=0,lastKey='';
+function norm(s){return s.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü\s]/g,' ').trim()}
+function handle(raw,final){
+ const s=norm(raw);if(!s)return;$('heard').textContent='“'+raw.trim()+'”';
+ const w=s.split(/\s+/);
+ if(speaking&&w.length>3)return; // kendi sesimizin yankısını yok say
+ const has=(...k)=>w.some(x=>k.includes(x));
+ let cmd=null;
+ if(has('dur','bekle','duraklat','durdur','stop'))cmd='pause';
+ else if(has('devam','başla','başlat','sürdür','hadi'))cmd='resume';
+ else if(has('sonraki','geç','atla','ileri'))cmd='next';
+ else if(has('önceki','geri'))cmd='prev';
+ else if(has('tekrarla','yinele'))cmd='repeat';
+ else if(has('bitir','kapat'))cmd='end';
+ if(!cmd)return;
+ const now=Date.now();if(cmd===lastKey&&now-lastCmd<2000)return;lastKey=cmd;lastCmd=now;
+ if(cmd==='pause')pause();
+ else if(cmd==='resume'){if(!running)start();else resume()}
+ else if(cmd==='next')jump(1);else if(cmd==='prev')jump(-1);else if(cmd==='repeat')repeat();else if(cmd==='end')finish(true);
+}
+let micOn=false,dict=null,rec=null,wantRec=false;
+function micUI(st,msg){micOn=st;$('dot').classList.toggle('on',st);$('mics').textContent=msg;$('micb').textContent=st?'Mikrofonu kapat':'Mikrofonu aç'}
+(async()=>{try{if(window.claude&&claude.use){dict=await claude.use('dictation');if(dict){
+ dict.onPartial(({text})=>handle(text,false));dict.onFinal(({text})=>handle(text,true));
+ dict.onState(({state,reason})=>{if(state==='listening')micUI(true,'Dinliyorum…');else micUI(false,reason==='viewer_stopped'||reason==='stopped'?'Mikrofon kapalı':'Mikrofon durdu — tekrar açın')})}}}catch(e){}})();
+function micStart(){
+ if(dict){dict.start().catch(e=>micUI(false,e&&e.code==='not_granted'?'Mikrofon izni verilmedi':'Mikrofon açılamadı'));return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){micUI(false,'Bu tarayıcıda sesli komut yok — Chrome kullanın');return}
+ try{rec=new SR();rec.lang='tr-TR';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)handle(e.results[i][0].transcript,e.results[i].isFinal)};
+  rec.onstart=()=>micUI(true,'Dinliyorum…');
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){wantRec=false;micUI(false,'Mikrofon izni verilmedi')}};
+  rec.onend=()=>{if(wantRec){try{rec.start()}catch(e){}}else micUI(false,'Mikrofon kapalı')};
+  wantRec=true;rec.start();}catch(e){micUI(false,'Mikrofon açılamadı')}
+}
+function micStop(){if(dict)dict.stop().catch(()=>{});if(rec){wantRec=false;try{rec.stop()}catch(e){}}micUI(false,'Mikrofon kapalı')}
+$('micb').onclick=()=>micOn?micStop():micStart();
+}
+</script>
+</body>
+</html>
