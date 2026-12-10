@@ -184,6 +184,11 @@ function blip(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtteranc
 
 /* ---- yürütücü ---- */
 let plan=[],idx=0,running=false,paused=false,token=0,remain=0,total=0,timer=null;
+/* ekranı açık tut (Wake Lock) */
+let wl=null;
+async function wakeOn(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
+function wakeOff(){try{if(wl)wl.release()}catch(e){}wl=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running)wakeOn()});
 const C=326.7;
 function ring(rem,tot){$('arc').style.strokeDashoffset=tot?C*(rem/tot):C}
 function show(p){
@@ -220,7 +225,7 @@ async function runStep(){
 }
 function start(){
  if(!on.length){$('cue').textContent='En az bir egzersiz seçin.';return}
- plan=build();idx=0;remain=0;running=true;paused=false;setUI();runStep();
+ plan=build();idx=0;remain=0;running=true;paused=false;setUI();wakeOn();runStep();
 }
 function pause(){if(!running||paused)return;paused=true;token++;speechSynthesis&&speechSynthesis.cancel();setUI();speak('Durdu.')}
 function resume(){if(!running||!paused)return;paused=false;setUI();token++;
@@ -228,7 +233,7 @@ function resume(){if(!running||!paused)return;paused=false;setUI();token++;
 function jump(d){if(!running)return;const cur=plan[idx]||{},target=d>0?plan.findIndex((p,i)=>i>idx&&p.head||p.end&&i>idx):(()=>{const s=cur.exStart??0;if(idx>s+1)return s;let k=s-1;while(k>0&&!plan[k].head)k--;return Math.max(0,k)})();
  if(target<0)return;idx=target;remain=0;paused=false;setUI();token++;speechSynthesis.cancel();runStep()}
 function repeat(){if(!running)return;const p=plan[idx];remain=0;paused=false;setUI();token++;speechSynthesis.cancel();runStep()}
-function finish(manual){running=false;paused=false;token++;if(manual){speechSynthesis.cancel();$('cue').textContent='Bitirildi.';$('num').textContent='–';$('unit').textContent='hazır';ring(0,0)}setUI()}
+function finish(manual){running=false;paused=false;token++;wakeOff();if(manual){speechSynthesis.cancel();$('cue').textContent='Bitirildi.';$('num').textContent='–';$('unit').textContent='hazır';ring(0,0)}setUI()}
 function setUI(){
  $('box').classList.toggle('paused',paused);
  $('go').textContent=!running?'Başlat':paused?'Devam':'Duraklat';
