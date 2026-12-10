@@ -121,16 +121,16 @@ const EX=[
   reps:10,steps:[['Karnını sık, belini yere bastır',5,'tut'],['Gevşe',0]]},
  {id:'bridge',t:'Köprü kurma',d:'Karın ve kalçayı sık, kalçayı kaldır; omuz-kalça-diz hizada 4 sn tut. 10 tekrar.',
   intro:'Köprü kurma. Aynı pozisyonda kalın. Karın ve kalça kaslarınızı sıkarak kalçanızı yavaşça kaldıracaksınız, omuz, kalça ve diz aynı hizaya gelince bekleyeceksiniz.',
-  reps:10,steps:[['Kalçanı yavaşça kaldır',4,'tut'],['Yavaşça indir',0]]},
+  reps:10,steps:[['Kalçanı yavaşça kaldır',4,'tut','Kaldır'],['Yavaşça indir',0,null,'İndir']]},
  {id:'cat',t:'Kedi-deve esnemesi',d:'Emekleme pozisyonu. Nefes al, beli çukurlaştır; nefes ver, sırtı kamburlaştır. 10 tekrar.',
   intro:'Kedi deve esnemesi. Eller ve dizler üzerine, emekleme pozisyonuna geçin. Omurganızı zorlamadan yapın.',
   reps:10,steps:[['Nefes al, belini hafifçe çukurlaştır',4,'nefes'],['Nefes ver, sırtını kamburlaştır, başını öne eğ',4,'nefes']],noRest:true},
  {id:'bird',t:'Kuş-köpek dengesi',d:'Emekleme pozisyonu, bel sabit. Bir kol öne, karşı bacak geriye; 4 sn tut. Her taraf 7 tekrar.',
   intro:'Kuş köpek dengesi. Emekleme pozisyonunda belinizi sabit tutun. Bir kolunuzu öne, karşı bacağınızı geriye uzatacaksınız.',
-  reps:7,sides:['Sağ kolunu öne, sol bacağını geriye uzat','Sol kolunu öne, sağ bacağını geriye uzat'],steps:[[null,4,'tut'],['İndir',0]]},
- {id:'knee',t:'Dizleri göğse çekme',d:'Sırt üstü. Dizi elle tutup göğse çek, 18 sn bekle. Her bacak 3 tekrar.',
+  reps:7,rest:5,sides:['Sağ kolunu öne, sol bacağını geriye uzat','Sol kolunu öne, sağ bacağını geriye uzat'],steps:[[null,4,'tut'],['İndir',0]]},
+ {id:'knee',t:'Dizleri göğse çekme',d:'Sırt üstü. Dizi elle tutup göğse çek, 20 sn bekle. Her bacak 3 tekrar.',
   intro:'Dizleri göğse çekme. Sırt üstü yatın. Dizinizi ellerinizle tutup yavaşça göğsünüze çekeceksiniz.',
-  reps:3,sides:['Sağ dizini ellerinle tutup göğsüne çek','Sol dizini ellerinle tutup göğsüne çek'],steps:[[null,18,'tut'],['Bırak',0]]}
+  reps:3,sides:['Sağ dizini ellerinle tutup göğsüne çek','Sol dizini ellerinle tutup göğsüne çek'],steps:[[null,20,'tut'],['Bırak',0]],counts:[20,19,10,3,2,1]}
 ];
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('belx_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('belx_'+k,JSON.stringify(v))}catch(e){}}};
@@ -150,13 +150,17 @@ function build(){
    for(let r=1;r<=e.reps;r++){
     const rep=(sides.length>1?(si?'Sol taraf, ':'Sağ taraf, '):'')+r+' / '+e.reps;
     e.steps.forEach((s,k)=>{
-     const txt=s[0]||sd;
-     P.push({ex:e,say:(k===0&&r===1&&sides.length>1&&si)?'Diğer taraf. '+txt:(k===0?(r>1||si?'':'')+txt:txt),cue:txt,hold:s[1],unit:s[2],rep});
+     const txt=((r>1||si)&&s[3])?s[3]:(s[0]||sd);
+     let say=txt;
+     if(k===0&&r===1&&si)say='Diğer taraf. '+txt;
+     if(k===0&&e.noRest&&r===e.reps&&r>1)say='Son tekrar. '+txt;
+     P.push({ex:e,say,cue:txt,hold:s[1],unit:s[2],rep,counts:k===0?e.counts:null});
     });
-    if(!e.noRest&&r<e.reps)P.push({ex:e,cue:'Kısa dinlen',rest:rr,unit:'dinlen',rep,quiet:true});
+    if(!e.noRest&&r<e.reps){const left=e.reps-r,msg=left===1?'Son tekrar':'Kalan '+left+' tekrar';
+     P.push({ex:e,say:msg+'.',cue:'Dinlen · '+msg.toLocaleLowerCase('tr'),rest:e.rest||rr,unit:'dinlen',rep,quiet:true,bg:true});}
    }
   });
-  if(ei<list.length-1)P.push({ex:e,say:'Bu hareket bitti. Dinlenin. Sıradaki: '+list[ei+1].t+'.',cue:'Dinlenme · sıradaki: '+list[ei+1].t,rest:re,unit:'dinlen'});
+  if(ei<list.length-1)P.push({ex:e,say:re+' saniye dinlenme. Sıradaki hareket: '+list[ei+1].t+'.',cue:re+' saniye dinlenme · sıradaki: '+list[ei+1].t,rest:re,unit:'dinlen',bg:true});
   P.forEach((p,i)=>{if(i>=start)p.exStart=start});
  });
  P.push({say:'Tebrikler, egzersizler tamamlandı. Yavaşça yan dönüp kalkın.',cue:'Bitti. Yavaşça yan dönüp kalkın.',end:true});
@@ -179,7 +183,7 @@ function speak(text){
   const myTok=token;nx();
  });
 }
-const NUM=['','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz','on'];
+const NUM=['','bir','iki','üç','dört','beş','altı','yedi','sekiz','dokuz','on','on bir','on iki','on üç','on dört','on beş','on altı','on yedi','on sekiz','on dokuz','yirmi'];
 function blip(){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('');speechSynthesis.speak(u)}catch(e){}}
 
 /* ---- yürütücü ---- */
@@ -204,16 +208,16 @@ async function runStep(){
  const dur=p.hold||p.rest||0;
  if(remain<=0||remain>dur){remain=dur;total=dur}
  $('num').textContent=dur?Math.ceil(remain):'·';$('unit').textContent=p.unit||'';ring(remain,total||1);
- if(p.say&&remain===dur){await speak(p.say);if(t!==token)return}
+ if(p.say&&remain===dur){if(p.bg)speak(p.say);else{await speak(p.say);if(t!==token)return}}
  if(dur){
-  if(remain===dur&&p.hold)await sleep(250,t);
+  if(remain===dur&&p.hold){if(!await sleep(250,t))return;if(p.counts&&p.counts.includes(dur))speak(NUM[dur])}
   let last=performance.now();
   while(remain>0){
    if(!await sleep(200,t))return;
    const now=performance.now();const before=Math.ceil(remain);remain-=(now-last)/1000;last=now;
    const s=Math.max(0,Math.ceil(remain));$('num').textContent=s;ring(Math.max(0,remain),total);
    if(s!==before&&s>0){
-    if(p.hold&&p.unit==='tut'&&(total<=6||s<=3||s===10))speak(NUM[s]||String(s));
+    if(p.hold&&p.unit==='tut'&&(p.counts?p.counts.includes(s):total<=6))speak(NUM[s]||String(s));
     else if(p.rest&&!p.quiet&&s<=3)speak(NUM[s]);
    }
   }
