@@ -53,7 +53,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-off
 .paused .ring b,.paused .cue{opacity:.45}
 .badge{display:none;background:var(--ac);color:#14213d;font-weight:800;padding:4px 10px;border-radius:8px;font-size:14px}
 .paused .badge{display:inline-block}
-@media(max-width:600px){.main{grid-template-columns:1fr}.ring{max-width:230px}.heard{display:none}}
+@media(max-width:600px){.main{grid-template-columns:1fr}.ring{max-width:230px}.mic{flex-wrap:wrap}.heard{margin-left:0;max-width:100%;flex-basis:100%}}
 </style>
 <header class="top">
   <h1>Sesli bel egzersizi</h1>
@@ -67,7 +67,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ac);outline-off
     </div>
     <div class="now">
       <div class="ex" id="exn">Başlamak için düğmeye basın</div>
-      <h2 id="title">5 hareket · yaklaşık 15 dakika</h2>
+      <h2 id="title">8 hareket · yaklaşık 20 dakika</h2>
       <div class="cue" id="cue">Sırt üstü yatmaya hazırlanın.</div>
       <div class="rep" id="rep"></div>
       <span class="badge">Duraklatıldı</span>
@@ -122,19 +122,29 @@ const EX=[
  {id:'bridge',t:'Köprü kurma',d:'Karın ve kalçayı sık, kalçayı kaldır; omuz-kalça-diz hizada 4 sn tut. 10 tekrar.',
   intro:'Köprü kurma. Aynı pozisyonda kalın. Karın ve kalça kaslarınızı sıkarak kalçanızı yavaşça kaldıracaksınız, omuz, kalça ve diz aynı hizaya gelince bekleyeceksiniz.',
   reps:10,steps:[['Kalçanı yavaşça kaldır',4,'tut','Kaldır'],['Yavaşça indir',0,null,'İndir']]},
+ {id:'knee',t:'Dizleri göğse çekme',d:'Sırt üstü. Dizi elle tutup göğse çek, 20 sn bekle. Her bacak 3 tekrar.',
+  intro:'Dizleri göğse çekme. Sırt üstü yatın. Dizinizi ellerinizle tutup yavaşça göğsünüze çekeceksiniz.',
+  reps:3,sides:['Sağ dizini ellerinle tutup göğsüne çek','Sol dizini ellerinle tutup göğsüne çek'],steps:[[null,20,'tut'],['Bırak',0]],counts:[20,19,10,3,2,1]},
+ {id:'clam',t:'Midye kabuğu (clamshell)',d:'Yan yatış, dizler 45° bükülü üst üste. Ayaklar bitişik, leğen sabit; üst dizi aç, 3 sn tut. Her taraf 10 tekrar.',
+  intro:'Midye kabuğu. Sol yanınıza yatın, dizlerinizi yaklaşık kırk beş derece büküp üst üste koyun. Ayak tabanlarınız bitişik kalacak, leğen kemiğiniz geriye devrilmeyecek. Üstteki dizinizi midye kabuğu gibi yavaşça yukarı açacaksınız.',
+  reps:10,sides:['Üstteki sağ dizini yavaşça yukarı aç','Sağ yanına yat, üstteki sol dizini yavaşça yukarı aç'],steps:[[null,3,'tut','Aç'],['İndir',0]]},
  {id:'cat',t:'Kedi-deve esnemesi',d:'Emekleme pozisyonu. Nefes al, beli çukurlaştır; nefes ver, sırtı kamburlaştır. 10 tekrar.',
   intro:'Kedi deve esnemesi. Eller ve dizler üzerine, emekleme pozisyonuna geçin. Omurganızı zorlamadan yapın.',
   reps:10,steps:[['Nefes al, belini hafifçe çukurlaştır',4,'nefes'],['Nefes ver, sırtını kamburlaştır, başını öne eğ',4,'nefes']],noRest:true},
  {id:'bird',t:'Kuş-köpek dengesi',d:'Emekleme pozisyonu, bel sabit. Bir kol öne, karşı bacak geriye; 4 sn tut. Her taraf 7 tekrar.',
   intro:'Kuş köpek dengesi. Emekleme pozisyonunda belinizi sabit tutun. Bir kolunuzu öne, karşı bacağınızı geriye uzatacaksınız.',
   reps:7,rest:5,sides:['Sağ kolunu öne, sol bacağını geriye uzat','Sol kolunu öne, sağ bacağını geriye uzat'],steps:[[null,4,'tut'],['İndir',0]]},
- {id:'knee',t:'Dizleri göğse çekme',d:'Sırt üstü. Dizi elle tutup göğse çek, 20 sn bekle. Her bacak 3 tekrar.',
-  intro:'Dizleri göğse çekme. Sırt üstü yatın. Dizinizi ellerinizle tutup yavaşça göğsünüze çekeceksiniz.',
-  reps:3,sides:['Sağ dizini ellerinle tutup göğsüne çek','Sol dizini ellerinle tutup göğsüne çek'],steps:[[null,20,'tut'],['Bırak',0]],counts:[20,19,10,3,2,1]}
+ {id:'donkey',t:'Eşek tekmesi (donkey kick)',d:'Emekleme pozisyonu, karın hafif sıkı, bel çukurlaşmadan. Diz 90° bükülü, topuğu tavana it; 3 sn sık. Her bacak 8 tekrar.',
+  intro:'Eşek tekmesi. Emekleme pozisyonunda kalın, karın kaslarınızı hafifçe sıkın. Dizinizi doksan derece bükülü tutarak topuğunuzu tavana doğru iteceksiniz. Belinizi aşağı çukurlaştırmayın.',
+  reps:8,sides:['Sağ topuğunu tavana doğru it, kalçanı sık','Sol topuğunu tavana doğru it, kalçanı sık'],steps:[[null,3,'tut','Topuğu tavana it'],['İndir',0]]},
+ {id:'wall',t:'Duvara yaslanarak oturma',d:'Sırt duvarda, ayaklar bir adım önde. Dizleri 45–60° bükerek in, ağırlık topuklarda; 20 sn bekle. 3 tekrar.',
+  intro:'Duvara yaslanarak oturma. Ayağa kalkın, sırtınızı düz bir duvara yaslayın ve ayaklarınızı duvardan bir adım öne alın. Sırtınız duvardan ayrılmadan, sandalyeye oturur gibi inip bekleyeceksiniz.',
+  reps:3,rest:15,steps:[['Sırtın duvarda, dizlerini bükerek aşağı in',20,'tut'],['Topuklarından güç alarak kalk',0]],counts:[20,19,10,3,2,1]}
 ];
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('belx_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('belx_'+k,JSON.stringify(v))}catch(e){}}};
 let on=store.get('on',EX.map(e=>e.id));
+{const seen=store.get('seen',['tilt','bridge','cat','bird','knee']);EX.forEach(e=>{if(!seen.includes(e.id)&&!on.includes(e.id))on.push(e.id)});on=EX.map(e=>e.id).filter(id=>on.includes(id));store.set('on',on);store.set('seen',EX.map(e=>e.id))}
 ['restEx','restRep','rate'].forEach(k=>{const v=store.get(k,null);if(v!=null)$(k).value=v;$(k).onchange=()=>store.set(k,$(k).value)});
 $('list').innerHTML=EX.map(e=>`<li id="li-${e.id}"><input type="checkbox" data-id="${e.id}" ${on.includes(e.id)?'checked':''} aria-label="${e.t}"><span class="t">${e.t}</span><span class="d">${e.d}</span></li>`).join('');
 $('list').onchange=ev=>{on=[...document.querySelectorAll('#list input:checked')].map(i=>i.dataset.id);store.set('on',on)};
@@ -150,7 +160,7 @@ function build(){
    for(let r=1;r<=e.reps;r++){
     const rep=(sides.length>1?(si?'Sol taraf, ':'Sağ taraf, '):'')+r+' / '+e.reps;
     e.steps.forEach((s,k)=>{
-     const txt=((r>1||si)&&s[3])?s[3]:(s[0]||sd);
+     const txt=(r>1&&s[3])?s[3]:(s[0]||sd);
      let say=txt;
      if(k===0&&r===1&&si)say='Diğer taraf. '+txt;
      if(k===0&&e.noRest&&r===e.reps&&r>1)say='Son tekrar. '+txt;
@@ -158,6 +168,7 @@ function build(){
     });
     if(!e.noRest&&r<e.reps){const left=e.reps-r,msg=left===1?'Son tekrar':'Kalan '+left+' tekrar';
      P.push({ex:e,say:msg+'.',cue:'Dinlen · '+msg.toLocaleLowerCase('tr'),rest:e.rest||rr,unit:'dinlen',rep,quiet:true,bg:true});}
+    if(r===e.reps&&si<sides.length-1)P.push({ex:e,say:'Taraf değiştir.',cue:'Taraf değiştir',rest:6,unit:'hazırlan',rep,quiet:true,bg:true});
    }
   });
   if(ei<list.length-1)P.push({ex:e,say:re+' saniye dinlenme. Sıradaki hareket: '+list[ei+1].t+'.',cue:re+' saniye dinlenme · sıradaki: '+list[ei+1].t,rest:re,unit:'dinlen',bg:true});
@@ -252,22 +263,23 @@ setUI();
 let lastCmd=0,lastKey='';
 function norm(s){return s.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü\s]/g,' ').trim()}
 function handle(raw,final){
- const s=norm(raw);if(!s)return;$('heard').textContent='“'+raw.trim()+'”';
+ const s=norm(raw);if(!s)return false;$('heard').textContent='“'+raw.trim()+'”';
  const w=s.split(/\s+/);
- if(speaking&&w.length>3)return; // kendi sesimizin yankısını yok say
- const has=(...k)=>w.some(x=>k.includes(x));
+ const tail=w.slice(-3); // komut cümlenin sonunda; önceki kelimeler çoğu zaman kendi sesimizin yankısı
+ const has=(...k)=>tail.some(x=>k.includes(x));
  let cmd=null;
- if(has('dur','bekle','duraklat','durdur','stop'))cmd='pause';
+ if(has('dur','durun','dursun','bekle','duraklat','durdur','stop'))cmd='pause';
  else if(has('devam','başla','başlat','sürdür','hadi'))cmd='resume';
  else if(has('sonraki','geç','atla','ileri'))cmd='next';
  else if(has('önceki','geri'))cmd='prev';
  else if(has('tekrarla','yinele'))cmd='repeat';
  else if(has('bitir','kapat'))cmd='end';
- if(!cmd)return;
- const now=Date.now();if(cmd===lastKey&&now-lastCmd<2000)return;lastKey=cmd;lastCmd=now;
+ if(!cmd)return false;
+ const now=Date.now();if(cmd===lastKey&&now-lastCmd<2000)return true;lastKey=cmd;lastCmd=now;$('heard').textContent='✓ '+raw.trim();
  if(cmd==='pause')pause();
  else if(cmd==='resume'){if(!running)start();else resume()}
  else if(cmd==='next')jump(1);else if(cmd==='prev')jump(-1);else if(cmd==='repeat')repeat();else if(cmd==='end')finish(true);
+ return true;
 }
 let micOn=false,dict=null,rec=null,wantRec=false;
 function micUI(st,msg){micOn=st;$('dot').classList.toggle('on',st);$('mics').textContent=msg;$('micb').textContent=st?'Mikrofonu kapat':'Mikrofonu aç'}
@@ -276,16 +288,29 @@ function micUI(st,msg){micOn=st;$('dot').classList.toggle('on',st);$('mics').tex
  dict.onState(({state,reason})=>{if(state==='listening')micUI(true,'Dinliyorum…');else micUI(false,reason==='viewer_stopped'||reason==='stopped'?'Mikrofon kapalı':'Mikrofon durdu — tekrar açın')})}}}catch(e){}})();
 function micStart(){
  if(dict){dict.start().catch(e=>micUI(false,e&&e.code==='not_granted'?'Mikrofon izni verilmedi':'Mikrofon açılamadı'));return}
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){micUI(false,'Bu tarayıcıda sesli komut yok — Chrome kullanın');return}
- try{rec=new SR();rec.lang='tr-TR';rec.continuous=true;rec.interimResults=true;
-  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)handle(e.results[i][0].transcript,e.results[i].isFinal)};
-  rec.onstart=()=>micUI(true,'Dinliyorum…');
-  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){wantRec=false;micUI(false,'Mikrofon izni verilmedi')}};
-  rec.onend=()=>{if(wantRec){try{rec.start()}catch(e){}}else micUI(false,'Mikrofon kapalı')};
-  wantRec=true;rec.start();}catch(e){micUI(false,'Mikrofon açılamadı')}
+ wantRec=true;micUI(true,'Mikrofon açılıyor…');restart(0);
 }
-function micStop(){if(dict)dict.stop().catch(()=>{});if(rec){wantRec=false;try{rec.stop()}catch(e){}}micUI(false,'Mikrofon kapalı')}
+/* Android Chrome her cümleden sonra dinlemeyi kapatır ve bazen sessizce takılır:
+   her seferinde yeni tanıyıcı açılır, bekçi zamanlayıcı ölü oturumu yeniler. */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recActive=false,lastAct=0,restartT=null;
+function recNew(){
+ const r=new SR();r.lang='tr-TR';r.continuous=true;r.interimResults=true;r.maxAlternatives=3;
+ r.onstart=()=>{recActive=true;lastAct=Date.now();micUI(true,'Dinliyorum…')};
+ r.onsoundstart=r.onspeechstart=()=>{lastAct=Date.now()};
+ r.onresult=e=>{lastAct=Date.now();for(let i=e.resultIndex;i<e.results.length;i++){const res=e.results[i];for(let k=0;k<res.length;k++){if(handle(res[k].transcript,res.isFinal))break}}};
+ r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){wantRec=false;micUI(false,'Mikrofon izni verilmedi')}};
+ r.onend=()=>{if(r!==rec)return;recActive=false;if(wantRec){micUI(true,'Yeniden bağlanıyor…');restart(300)}else micUI(false,'Mikrofon kapalı')};
+ return r;
+}
+function restart(ms){clearTimeout(restartT);restartT=setTimeout(()=>{if(!wantRec||recActive)return;try{rec=recNew();rec.start()}catch(e){restart(1000)}},ms)}
+setInterval(()=>{if(!wantRec||dict)return;
+ if(!recActive)restart(0);
+ else if(Date.now()-lastAct>20000){try{rec.abort()}catch(e){}recActive=false;restart(300)}
+},2000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wantRec&&!recActive)restart(0)});
+function micStop(){if(dict)dict.stop().catch(()=>{});wantRec=false;clearTimeout(restartT);if(rec){try{rec.abort()}catch(e){}}recActive=false;micUI(false,'Mikrofon kapalı')}
 $('micb').onclick=()=>micOn?micStop():micStart();
 }
 </script>
